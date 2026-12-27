@@ -30,15 +30,12 @@
     --maxw:700px;
     --topbar-h:38px;
 
-    /* Live optical glass variables */
-    --plate-blur:1.2px;
-    --plate-scale:1.025;
+    --plate-blur:0.4px;
+    --plate-scale:1.005;
     --plate-y:0px;
-    --ap-inner:0.24;
-    --ap-mid:0.56;
-    --ap-outer:0.82;
-    --warm-wash:0.09;
-    --sea-wash:0.14;
+    --ap-inner:0.16;
+    --ap-mid:0.46;
+    --ap-outer:0.78;
   }
 
   *{box-sizing:border-box}
@@ -50,7 +47,8 @@
   }
 
   /* =========================================================
-     FULL-BLEED SMOKED-GLASS MUSEUM STAGE (iOS SAFE)
+     FULL-FRAME DUAL-LAYER SMOKED-GLASS MUSEUM STAGE
+     Every painting stays uncropped & legible on phone & desktop
      ========================================================= */
   .stage{
     position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
@@ -58,28 +56,70 @@
   }
 
   .plate-stack{
-    position:absolute; inset:-3%; width:106%; height:106%;
-    transform:translate3d(0, var(--plate-y), 0) scale(var(--plate-scale));
-    filter:blur(var(--plate-blur)) saturate(0.84) contrast(1.06) brightness(0.86);
-    will-change:transform, filter;
-    transform-origin:50% 50%;
-    transition:filter 1.1s ease;
-  }
-
-  .plate{
-    position:absolute; inset:0; width:100%; height:100%;
-    object-fit:cover;
-    user-select:none; -webkit-user-drag:none;
-    will-change:opacity;
-    transition:opacity 1.15s cubic-bezier(.4, 0, .2, 1);
-  }
-
-  .field-wash{
     position:absolute; inset:0;
-    background:
-      radial-gradient(80% 62% at 50% 24%, rgba(223,184,107,var(--warm-wash)), transparent 72%),
-      radial-gradient(76% 62% at 50% 82%, rgba(44,122,130,var(--sea-wash)), transparent 72%);
-    mix-blend-mode:screen;
+    transform:translate3d(0, var(--plate-y), 0) scale(var(--plate-scale));
+    will-change:transform;
+    transform-origin:50% 50%;
+  }
+
+  .plate-layer{
+    position:absolute; inset:0;
+    opacity:0;
+    transition:opacity 1.05s cubic-bezier(.4, 0, .2, 1);
+    will-change:opacity;
+  }
+  .plate-layer.is-visible{
+    opacity:1;
+  }
+
+  .plate-ambient{
+    position:absolute; inset:-6%; width:112%; height:112%;
+    object-fit:cover; object-position:50% 45%;
+    filter:blur(10px) saturate(0.88) brightness(0.44);
+    opacity:0.88;
+    user-select:none; -webkit-user-drag:none;
+  }
+
+  .plate-main{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:contain; object-position:50% 50%;
+    filter:blur(var(--plate-blur)) saturate(0.90) contrast(1.06) brightness(0.88);
+    transition:filter 0.9s ease;
+    user-select:none; -webkit-user-drag:none;
+  }
+
+  @media (min-aspect-ratio: 11/10){
+    .orient-landscape .plate-main{
+      object-fit:contain;
+      width:min(96vw, 1380px); height:94vh;
+      left:50%; top:50%; transform:translate(-50%, -50%);
+      -webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%, #000 58%, rgba(0,0,0,.78) 78%, transparent 100%);
+      mask-image:radial-gradient(ellipse 68% 68% at 50% 50%, #000 58%, rgba(0,0,0,.78) 78%, transparent 100%);
+    }
+    .orient-portrait .plate-main{
+      object-fit:contain;
+      width:min(82vw, 860px); height:94vh;
+      left:50%; top:50%; transform:translate(-50%, -50%);
+      -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+  }
+
+  @media (max-aspect-ratio: 11/10){
+    .orient-landscape .plate-main{
+      object-fit:contain;
+      width:100vw; height:auto; max-height:76vh;
+      left:0; top:48%; transform:translateY(-50%);
+      -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image:linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .orient-portrait .plate-main{
+      object-fit:contain;
+      width:100vw; height:86vh;
+      left:0; top:50%; transform:translateY(-50%);
+      -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image:linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
   }
 
   .glass-aperture{
@@ -87,47 +127,45 @@
     background:
       linear-gradient(
         128deg,
-        rgba(244,238,219,0.055) 0%,
+        rgba(244,238,219,0.05) 0%,
         rgba(244,238,219,0.0) 32%,
-        rgba(79,165,170,0.042) 56%,
+        rgba(79,165,170,0.04) 56%,
         rgba(6,10,19,0.0) 78%,
-        rgba(223,184,107,0.04) 100%
+        rgba(223,184,107,0.038) 100%
       ),
       radial-gradient(
-        ellipse 86% 78% at 50% 42%,
+        ellipse 86% 78% at 50% 48%,
         rgba(6,10,19,var(--ap-inner)) 0%,
-        rgba(6,10,19,var(--ap-mid)) 60%,
+        rgba(6,10,19,var(--ap-mid)) 64%,
         rgba(6,10,19,var(--ap-outer)) 100%
       );
-    transition:background 0.9s ease;
+    transition:background 0.8s ease;
   }
 
   .reading-column-veil{
     position:absolute; inset:0;
     background:linear-gradient(
       90deg,
-      rgba(6,10,19,0.04) 0%,
-      rgba(6,10,19,0.34) 26%,
-      rgba(6,10,19,0.42) 50%,
-      rgba(6,10,19,0.34) 74%,
-      rgba(6,10,19,0.04) 100%
+      rgba(6,10,19,0.02) 0%,
+      rgba(6,10,19,0.28) 28%,
+      rgba(6,10,19,0.34) 50%,
+      rgba(6,10,19,0.28) 72%,
+      rgba(6,10,19,0.02) 100%
     );
   }
 
   .film-grain{
-    position:absolute; inset:0; opacity:0.042; mix-blend-mode:overlay;
+    position:absolute; inset:0; opacity:0.04; mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     background-size:160px 160px;
   }
 
-  /* =========================================================
-     SLIM DEDICATED TOP BAR (ZERO TEXT OVERLAP ON MOBILE)
-     ========================================================= */
+  /* SLIM DEDICATED TOP BAR */
   .top-chrome{
     position:fixed; top:0; left:0; right:0; z-index:30;
     height:var(--topbar-h);
     padding:env(safe-area-inset-top) 18px 0;
-    background:rgba(6,10,19,0.72);
+    background:rgba(6,10,19,0.74);
     -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     border-bottom:1px solid rgba(223,184,107,0.16);
     display:flex; align-items:center; justify-content:space-between;
@@ -138,7 +176,7 @@
     transition:width .08s linear;
   }
   .stage-readout{
-    font-family:"Spectral",Georgia,serif; font-size:11.5px; letter-spacing:.22em;
+    font-family:"Spectral",Georgia,serif; font-size:11.5px; letter-spacing:.20em;
     text-transform:uppercase; color:var(--gold); white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis; max-width:74vw;
   }
@@ -147,9 +185,7 @@
     color:var(--ink-soft); font-variant-numeric:tabular-nums;
   }
 
-  /* =========================================================
-     CONTENT LAYER
-     ========================================================= */
+  /* CONTENT LAYER */
   header.hero, hr.horizon, main.wrap, footer{position:relative; z-index:5}
   .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
   ::selection{background:rgba(223,184,107,.3); color:#fff}
@@ -160,29 +196,29 @@
   }
   .kicker{
     font-family:"Spectral",Georgia,serif; font-weight:400; letter-spacing:.42em;
-    text-transform:uppercase; font-size:12px; color:var(--gold); opacity:.94; margin-bottom:28px;
-    text-shadow:0 2px 18px rgba(4,7,15,.9);
+    text-transform:uppercase; font-size:12px; color:var(--gold); opacity:.95; margin-bottom:28px;
+    text-shadow:0 2px 18px rgba(4,7,15,.95);
   }
   h1{
     font-family:"Cormorant Garamond",serif; font-weight:600;
     font-size:clamp(40px,8.5vw,84px); line-height:1.03; margin:0 auto;
     max-width:14ch; letter-spacing:.4px; color:#f6f0de;
-    text-shadow:0 4px 36px rgba(4,7,15,.92), 0 1px 10px rgba(4,7,15,.85);
+    text-shadow:0 4px 36px rgba(4,7,15,.95), 0 1px 12px rgba(4,7,15,.9);
   }
   .hero .q{
     font-family:"Cormorant Garamond",serif; font-style:italic;
     font-size:clamp(21px,4.2vw,30px); color:var(--gold);
     margin:36px auto 0; max-width:22ch; line-height:1.32;
-    text-shadow:0 2px 24px rgba(4,7,15,.92);
+    text-shadow:0 2px 24px rgba(4,7,15,.95);
   }
   .hero .sub{
-    color:#d8dfe1; font-size:17.5px; margin:24px auto 0; max-width:42ch; line-height:1.64;
-    text-shadow:0 2px 20px rgba(4,7,15,.92);
+    color:#e0e6e8; font-size:17.5px; margin:24px auto 0; max-width:42ch; line-height:1.64;
+    text-shadow:0 2px 22px rgba(4,7,15,.95);
   }
-  .hero .sub em{color:#f7f2e4}
-  .scroll{margin-top:48px; color:var(--gold); font-size:22px; opacity:.8; animation:bob 2.5s ease-in-out infinite}
+  .hero .sub em{color:#f9f4e6}
+  .scroll{margin-top:48px; color:var(--gold); font-size:22px; opacity:.82; animation:bob 2.5s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
-  @media (prefers-reduced-motion:reduce){.scroll{animation:none} .plate{transition:none} .plate-stack{transition:none}}
+  @media (prefers-reduced-motion:reduce){.scroll{animation:none} .plate-layer{transition:none} .plate-main{transition:none}}
 
   .horizon{
     height:1px; border:0; margin:0 auto; max-width:var(--maxw);
@@ -194,10 +230,10 @@
     font-family:"Cormorant Garamond",serif; font-weight:600;
     font-size:clamp(30px,5.8vw,44px); margin:.1em 0 .55em;
     color:#f6efdc; letter-spacing:.35px; line-height:1.12;
-    text-shadow:0 2px 24px rgba(4,7,15,.85);
+    text-shadow:0 2px 24px rgba(4,7,15,.92);
   }
   .block p, .manuscript p{
-    text-shadow:0 1px 14px rgba(4,7,15,.82);
+    text-shadow:0 1px 16px rgba(4,7,15,.92), 0 0 6px rgba(4,7,15,.65);
   }
   .block p{margin:0 0 1.18em}
   .lead{font-size:20.5px}
@@ -211,33 +247,28 @@
   ul.mech{list-style:none; padding:0; margin:.5em 0 1.4em}
   ul.mech li{
     position:relative; padding:.66em 12px .66em 1.5em;
-    border-bottom:1px solid rgba(223,184,107,.15);
+    border-bottom:1px solid rgba(223,184,107,.16);
     border-radius:6px; cursor:pointer;
-    text-shadow:0 1px 14px rgba(4,7,15,.82);
+    text-shadow:0 1px 16px rgba(4,7,15,.92), 0 0 6px rgba(4,7,15,.65);
     transition:background .25s ease, border-color .25s ease;
   }
-  ul.mech li:before{
-    content:"\00B7"; position:absolute; left:.42em; color:var(--gold); font-weight:600;
-  }
+  ul.mech li:before{content:"\00B7"; position:absolute; left:.42em; color:var(--gold); font-weight:600}
   ul.mech li:hover, ul.mech li:focus-visible{
-    background:rgba(6,10,19,.38);
-    border-bottom-color:rgba(223,184,107,.4);
-    outline:none;
+    background:rgba(6,10,19,.42); border-bottom-color:rgba(223,184,107,.45); outline:none;
   }
   ul.mech b{color:var(--gold); font-weight:600}
 
-  /* MOTIF GLASS PANEL */
   .motif{
     margin:68px auto; text-align:center; padding:44px 24px;
     border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
-    background:rgba(6,10,19,.34);
+    background:rgba(6,10,19,.36);
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
     border-radius:4px;
   }
   .motif p{
     font-family:"Cormorant Garamond",serif; font-size:clamp(22px,4.5vw,31px);
     line-height:1.42; margin:.16em 0; color:#f6f0de;
-    text-shadow:0 2px 20px rgba(4,7,15,.9);
+    text-shadow:0 2px 20px rgba(4,7,15,.92);
   }
   .motif .eq{color:var(--gold); font-style:italic}
 
@@ -245,28 +276,27 @@
     margin:36px 0; padding:10px 0 10px 22px; border-left:2px solid var(--gold);
     font-family:"Cormorant Garamond",serif; font-style:italic;
     font-size:24px; line-height:1.42; color:#f5eedb;
-    text-shadow:0 2px 20px rgba(4,7,15,.88);
+    text-shadow:0 2px 20px rgba(4,7,15,.92);
   }
 
-  /* COLLAPSIBLE FULL MANUSCRIPT & CHAPTER INDEX */
   details.full{margin:30px 0 10px; border-top:1px solid var(--rule)}
   details.full>summary{
     list-style:none; cursor:pointer; text-align:center; padding:38px 0 12px;
     font-family:"Spectral",Georgia,serif; letter-spacing:.24em;
     text-transform:uppercase; font-size:13px; color:var(--gold);
-    text-shadow:0 2px 16px rgba(4,7,15,.9);
+    text-shadow:0 2px 16px rgba(4,7,15,.92);
   }
   details.full>summary::-webkit-details-marker{display:none}
   details.full>summary .hint{
     display:block; font-family:"Cormorant Garamond",serif; font-style:italic;
     letter-spacing:normal; text-transform:none; font-size:18.5px;
-    color:#ced7da; margin-top:10px;
+    color:#d6dfe2; margin-top:10px;
   }
   details.full[open]>summary .plus{display:none}
 
   .chapter-index{
     margin:24px 0 12px; padding:18px 18px 16px;
-    background:rgba(6,10,19,.56);
+    background:rgba(6,10,19,.60);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     border:1px solid rgba(223,184,107,.2); border-radius:8px;
   }
@@ -291,22 +321,22 @@
   .manuscript h3{
     font-family:"Cormorant Garamond",serif; font-weight:600;
     font-size:clamp(24px,5vw,35px); color:#f6efdc; line-height:1.14; margin:.2em 0 .9em;
-    text-shadow:0 2px 24px rgba(4,7,15,.88);
+    text-shadow:0 2px 24px rgba(4,7,15,.92);
   }
   .manuscript h3 .numeral{color:var(--gold); font-style:italic}
-  .manuscript p{margin:0 0 1.12em; color:#ebe8dc}
+  .manuscript p{margin:0 0 1.12em; color:#efece1}
 
   footer{text-align:center; padding:88px 22px 108px}
   footer .sign{
     font-family:"Cormorant Garamond",serif; font-size:32px; color:var(--gold);
-    font-style:italic; text-shadow:0 2px 22px rgba(4,7,15,.92);
+    font-style:italic; text-shadow:0 2px 22px rgba(4,7,15,.95);
   }
   footer .meta{
     color:#ccd5d8; font-size:14px; letter-spacing:.05em; margin-top:14px; line-height:1.75;
-    text-shadow:0 2px 16px rgba(4,7,15,.9);
+    text-shadow:0 2px 16px rgba(4,7,15,.92);
   }
   footer .credits{
-    display:inline-block; margin-top:10px; font-size:12.5px; color:var(--ink-soft); opacity:.82; max-width:52ch;
+    display:inline-block; margin-top:10px; font-size:12.5px; color:var(--ink-soft); opacity:.84; max-width:54ch;
   }
 
   @media (max-width:640px){
@@ -314,9 +344,9 @@
     .wrap{padding:0 18px}
     header.hero{padding:calc(var(--topbar-h) + 42px) 18px 72px}
     .top-chrome{padding:env(safe-area-inset-top) 12px 0}
-    .stage-readout{font-size:10.5px; letter-spacing:.15em}
+    .stage-readout{font-size:10.5px; letter-spacing:.14em}
     .reading-column-veil{
-      background:linear-gradient(180deg, rgba(6,10,19,.18) 0%, rgba(6,10,19,.28) 50%, rgba(6,10,19,.18) 100%);
+      background:linear-gradient(180deg, rgba(6,10,19,.16) 0%, rgba(6,10,19,.24) 50%, rgba(6,10,19,.16) 100%);
     }
   }
 </style>
@@ -325,15 +355,44 @@
 
 <div class="stage" aria-hidden="true">
   <div class="plate-stack" id="plate-stack">
-    <img class="plate" id="plate-calypso" src="assets/calypso.jpg" alt="Arnold Böcklin, Odysseus and Calypso (1882)" fetchpriority="high" style="object-position:42% 38%; opacity:1">
-    <img class="plate" id="plate-polyphemus" src="assets/polyphemus.jpg" alt="J. M. W. Turner, Ulysses Deriding Polyphemus (1829)" decoding="async" style="object-position:45% 50%; opacity:0">
-    <img class="plate" id="plate-circe" src="assets/circe.jpg" alt="John William Waterhouse, Circe Offering the Cup to Ulysses (1891)" decoding="async" style="object-position:50% 30%; opacity:0">
-    <img class="plate" id="plate-sirens" src="assets/sirens.jpg" alt="John William Waterhouse, Ulysses and the Sirens (1891)" decoding="async" style="object-position:62% 42%; opacity:0">
-    <img class="plate" id="plate-penelope" src="assets/penelope.jpg" alt="John William Waterhouse, Penelope and the Suitors (1912)" decoding="async" style="object-position:46% 36%; opacity:0">
-    <img class="plate" id="plate-becoming" src="assets/becoming.jpg" alt="Otto Marseus van Schrieck, Thistles and Butterflies (17th c.)" decoding="async" style="object-position:50% 32%; opacity:0">
+    <div class="plate-layer orient-landscape is-visible" id="plate-calypso">
+      <img class="plate-ambient" src="assets/amb-calypso.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/calypso.jpg" alt="Arnold Böcklin, Odysseus and Calypso (1882)" fetchpriority="high">
+    </div>
+    <div class="plate-layer orient-landscape" id="plate-polyphemus">
+      <img class="plate-ambient" src="assets/amb-polyphemus.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/polyphemus.jpg" alt="Arnold Böcklin, Odysseus and Polyphemus (1896)" decoding="async">
+    </div>
+    <div class="plate-layer orient-landscape" id="plate-circe">
+      <img class="plate-ambient" src="assets/amb-circe.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/circe.jpg" alt="Jan Tengnagel, Circe Transforming Odysseus's Companions into Swine (c. 1612)" decoding="async">
+    </div>
+    <div class="plate-layer orient-portrait" id="plate-underworld">
+      <img class="plate-ambient" src="assets/amb-underworld.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/underworld.jpg" alt="Henry Fuseli, Odysseus Consults Tiresias in the Underworld (1780–85)" decoding="async">
+    </div>
+    <div class="plate-layer orient-landscape" id="plate-sirens">
+      <img class="plate-ambient" src="assets/amb-sirens.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/sirens.jpg" alt="John William Waterhouse, Ulysses and the Sirens (1891)" decoding="async">
+    </div>
+    <div class="plate-layer orient-portrait" id="plate-scylla">
+      <img class="plate-ambient" src="assets/amb-scylla.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/scylla.jpg" alt="Henry Fuseli, Odysseus Between Scylla and Charybdis (1794–96)" decoding="async">
+    </div>
+    <div class="plate-layer orient-landscape" id="plate-helios">
+      <img class="plate-ambient" src="assets/amb-helios.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/helios.jpg" alt="J. M. W. Turner, Ulysses Deriding Polyphemus (1829)" decoding="async">
+    </div>
+    <div class="plate-layer orient-landscape" id="plate-penelope">
+      <img class="plate-ambient" src="assets/amb-penelope.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/penelope.jpg" alt="John William Waterhouse, Penelope and the Suitors (1912)" decoding="async">
+    </div>
+    <div class="plate-layer orient-portrait" id="plate-becoming">
+      <img class="plate-ambient" src="assets/amb-becoming.jpg" alt="" aria-hidden="true" decoding="async">
+      <img class="plate-main" src="assets/becoming.jpg" alt="Otto Marseus van Schrieck, Thistles and Butterflies (17th c.)" decoding="async">
+    </div>
   </div>
-  <div class="field-wash"></div>
-  <div class="glass-aperture" id="glass-aperture"></div>
+  <div class="glass-aperture"></div>
   <div class="reading-column-veil"></div>
   <div class="film-grain"></div>
 </div>
@@ -366,13 +425,13 @@
     <h2>Seven trials, one experiment</h2>
     <p>Read the trials as a single experiment run seven ways. Each one strips away a different anchor we assume holds a self together, then asks whether anything remains.</p>
     <ul class="mech">
-      <li data-trial-plate="calypso" data-trial-label="Trial I · The Lotus" tabindex="0"><b>The Lotus</b> dissolves memory. The men forget they ever wanted home, showing that desire can be severed from the past.</li>
-      <li data-trial-plate="polyphemus" data-trial-label="Trial II · The Cyclops" tabindex="0"><b>The Cyclops</b> takes his name. To survive, Odysseus becomes &ldquo;Nobody,&rdquo; separating the person from the label that identifies him.</li>
-      <li data-trial-plate="circe" data-trial-label="Trial III · Circe" tabindex="0"><b>Circe</b> takes the body. His men keep their minds while trapped inside pigs, splitting identity from recognizable form.</li>
-      <li data-trial-plate="circe" data-trial-label="Trial IV · The Underworld" tabindex="0"><b>The Underworld</b> takes the body entirely. Odysseus knows his mother, and three times his arms close on nothing: recognition without recovery.</li>
-      <li data-trial-plate="sirens" data-trial-label="Trial V · The Sirens" tabindex="0"><b>The Sirens</b> set his present self against the earlier self who tied him to the mast, forcing the question of which version gets to decide.</li>
-      <li data-trial-plate="sirens" data-trial-label="Trial VI · Scylla" tabindex="0"><b>Scylla</b> forces him to trade six men for the ship. Continuity sometimes survives by accepting irreversible loss.</li>
-      <li data-trial-plate="polyphemus" data-trial-label="Trial VII · Helios" tabindex="0"><b>Helios</b> shrinks the future until hunger overrides everything the crew knows. A warning can stay intact in memory and still fail.</li>
+      <li data-plate="calypso" data-stage="Trial I · The Lotus" data-clarity="read" data-trial-plate="calypso" data-trial-label="Trial I · The Lotus" tabindex="0"><b>The Lotus</b> dissolves memory. The men forget they ever wanted home, showing that desire can be severed from the past.</li>
+      <li data-plate="polyphemus" data-stage="Trial II · The Cyclops" data-clarity="read" data-trial-plate="polyphemus" data-trial-label="Trial II · The Cyclops" tabindex="0"><b>The Cyclops</b> takes his name. To survive, Odysseus becomes &ldquo;Nobody,&rdquo; separating the person from the label that identifies him.</li>
+      <li data-plate="circe" data-stage="Trial III · Circe &amp; the Swine" data-clarity="read" data-trial-plate="circe" data-trial-label="Trial III · Circe &amp; the Swine" tabindex="0"><b>Circe</b> takes the body. His men keep their minds while trapped inside pigs, splitting identity from recognizable form.</li>
+      <li data-plate="underworld" data-stage="Trial IV · The Underworld" data-clarity="read" data-trial-plate="underworld" data-trial-label="Trial IV · The Underworld" tabindex="0"><b>The Underworld</b> takes the body entirely. Odysseus knows his mother, and three times his arms close on nothing: recognition without recovery.</li>
+      <li data-plate="sirens" data-stage="Trial V · The Sirens" data-clarity="read" data-trial-plate="sirens" data-trial-label="Trial V · The Sirens" tabindex="0"><b>The Sirens</b> set his present self against the earlier self who tied him to the mast, forcing the question of which version gets to decide.</li>
+      <li data-plate="scylla" data-stage="Trial VI · Scylla &amp; Charybdis" data-clarity="read" data-trial-plate="scylla" data-trial-label="Trial VI · Scylla &amp; Charybdis" tabindex="0"><b>Scylla</b> forces him to trade six men for the ship. Continuity sometimes survives by accepting irreversible loss.</li>
+      <li data-plate="helios" data-stage="Trial VII · The Sun God Helios" data-clarity="read" data-trial-plate="helios" data-trial-label="Trial VII · The Sun God Helios" tabindex="0"><b>Helios</b> shrinks the future until hunger overrides everything the crew knows. A warning can stay intact in memory and still fail.</li>
     </ul>
     <p>One by one the poem removes memory, name, body, and the people who could recognize him, and something still crosses. <strong>A thread: one state growing out of the one before it.</strong></p>
   </section>
@@ -397,7 +456,7 @@
     <nav class="chapter-index" aria-label="Essay chapters">
       <div class="ci-group">
         <span class="ci-label">The Voyage</span>
-        <div class="ci-pills"><a href="#ch-1" class="ch-pill" data-jump-plate="calypso"><span>I</span> Calypso</a><a href="#ch-2" class="ch-pill" data-jump-plate="calypso"><span>II</span> Lotus</a><a href="#ch-3" class="ch-pill" data-jump-plate="polyphemus"><span>III</span> Cyclops</a><a href="#ch-4" class="ch-pill" data-jump-plate="circe"><span>IV</span> Circe</a><a href="#ch-5" class="ch-pill" data-jump-plate="circe"><span>V</span> Underworld</a><a href="#ch-6" class="ch-pill" data-jump-plate="sirens"><span>VI</span> Sirens</a><a href="#ch-7" class="ch-pill" data-jump-plate="sirens"><span>VII</span> Scylla</a><a href="#ch-8" class="ch-pill" data-jump-plate="polyphemus"><span>VIII</span> Helios</a></div>
+        <div class="ci-pills"><a href="#ch-1" class="ch-pill" data-jump-plate="calypso"><span>I</span> Calypso</a><a href="#ch-2" class="ch-pill" data-jump-plate="calypso"><span>II</span> Lotus</a><a href="#ch-3" class="ch-pill" data-jump-plate="polyphemus"><span>III</span> Cyclops</a><a href="#ch-4" class="ch-pill" data-jump-plate="circe"><span>IV</span> Circe</a><a href="#ch-5" class="ch-pill" data-jump-plate="underworld"><span>V</span> Underworld</a><a href="#ch-6" class="ch-pill" data-jump-plate="sirens"><span>VI</span> Sirens</a><a href="#ch-7" class="ch-pill" data-jump-plate="scylla"><span>VII</span> Scylla</a><a href="#ch-8" class="ch-pill" data-jump-plate="helios"><span>VIII</span> Helios</a></div>
       </div>
       <div class="ci-group">
         <span class="ci-label">Ithaca</span>
@@ -474,7 +533,7 @@
         <p>Odysseus leaves Circe delayed, fed, loved, and wiser about how unstable the line between human and animal can be. Circe embodies danger, desire, delay, and knowledge at once, and she is also the one who tells him where he must sail next: down, toward the dead.</p>
         <p>Before Odysseus sails there, Circe leaves behind a quieter truth than the spectacle of transformation. When she restores his men to human shape, Homer notes that they emerge younger, taller, and fairer than before. They do not reset to the instant before they ate her meal. Even a reversal produces a new state carrying the transformation forward, and alteration enters continuity once again. A single person can cross radically different forms without being reducible to any one of them, while form still decides what can be perceived, how others respond, and which possibilities remain open. The body is participation, one of the ways a self enters a world. Circe closes the gap between mind and body again, and the men walk back onto the beach, leaving the question open behind them: if the form through which you live can change, how much of who you are belongs to the form itself?</p>
     </section>
-<section class="chapter" id="ch-5" data-plate="circe" data-stage="Chapter V · Underworld" data-clarity="read">
+<section class="chapter" id="ch-5" data-plate="underworld" data-stage="Chapter V · Underworld" data-clarity="read">
       <h3><span class="numeral">V</span>&nbsp; What Remains When the Body Is Gone?</h3>
         <p>Circe restores the bodies of Odysseus&rsquo;s men, then sends him somewhere bodies cannot follow. To get home, he must travel to the dead. After years of straining toward Penelope, Telemachus, his father, and his island, the road forward bends backward toward those whose journeys have already closed.</p>
         <p>Odysseus sails to the edge of the world, where the light thins and the ordinary landmarks of human life drop away. He digs a trench, pours offerings, and sacrifices animals. Blood enters the earth, and the dead begin to gather as shades, neither solid bodies nor pure memories. Something recognizable persists after the organism that once carried it is gone.</p>
@@ -507,7 +566,7 @@
         <p>That leaves an uneasy lesson. Continuity sometimes requires refusing the present self on behalf of a longer history, yet that same principle can curdle into a trap. People get locked inside outdated promises and obsolete identities, and an earlier self holds no automatic authority simply because it arrived first. The mast provides no universal rule, because no neutral observer stands outside the sequence of moments to arbitrate between them.</p>
         <p>The Sirens expose the quiet instability inside the phrase <em>I know what I want.</em> Which <em>I</em>, at what moment, under what conditions, and for how long? Past memory can remain fully intact and still lose the argument. The mast functions as a bridge between selves separated by time: an earlier Odysseus leaves instructions, a later Odysseus rejects them, the crew holds the agreement anyway, and an even later Odysseus inherits the survival. Past intention, present desire, and future survival all occupy the same body across different minutes, and the rope connects them.</p>
     </section>
-<section class="chapter" id="ch-7" data-plate="sirens" data-stage="Chapter VII · Scylla" data-clarity="read">
+<section class="chapter" id="ch-7" data-plate="scylla" data-stage="Chapter VII · Scylla" data-clarity="read">
       <h3><span class="numeral">VII</span>&nbsp; When Every Way Forward Costs Something</h3>
         <p>The mast worked because a future still existed in which everyone survived. Scylla removes that future. No rope, clever name, disguise, or prior instruction can solve a narrow strait that offers only two ways to lose.</p>
         <p>On one side churns Charybdis, where the sea itself turns into a mouth, pulling water down into a violent funnel and vomiting it back up. A ship caught there is swallowed whole. On the opposite cliff waits Scylla: six heads, six mouths, six men. Circe has already given Odysseus one of the hardest instructions in the poem: do not stop to fight Scylla, do not try to save everyone, keep rowing.</p>
@@ -521,7 +580,7 @@
         <p>Where Anticleia could be remembered without being recovered, Scylla&rsquo;s victims become part of the price of continued movement. The voyage after the strait carries fewer people, different memories, and a heavier guilt. And an extra cruelty sharpens the decision: Circe warned Odysseus about Scylla, and he deliberately withheld that warning from his men so panic would not freeze the oars. The choice is asymmetric as well as tragic. One person holds knowledge that changes the meaning of what everyone else is about to walk into. Leadership shifts when every available future harms someone: consent breaks down, costs cannot be shared evenly, and some people who pay for preserving the whole never survive to see what was preserved. In such moments, choosing determines the shape of the loss rather than avoiding it.</p>
         <p>That is why &ldquo;between Scylla and Charybdis&rdquo; outlived the myth. It names a constrained landscape where every trajectory crosses damage: two unacceptable futures and the necessity of moving anyway. Odysseus moves, six men do not, and the ship clears the rocks altered. Up to now, survival looked like keeping enough continuity intact to keep going. Scylla exposes the price hidden inside the phrase <em>enough continuity.</em> Enough for whom? Enough of what? Measured at which scale? The sea grows quiet behind them, and those questions remain. The ship is still moving, which is not the same thing as everyone being saved.</p>
     </section>
-<section class="chapter" id="ch-8" data-plate="polyphemus" data-stage="Chapter VIII · Helios" data-clarity="read">
+<section class="chapter" id="ch-8" data-plate="helios" data-stage="Chapter VIII · Helios" data-clarity="read">
       <h3><span class="numeral">VIII</span>&nbsp; When the Future Becomes Too Far Away</h3>
         <p>Hunger changes the size of the future. When you are safe, tomorrow can matter, next month can matter, home and promises can matter. Under prolonged deprivation, the horizon contracts until the body asks a simpler question: what keeps me alive today?</p>
         <p>Odysseus and his remaining crew reach Thrinacia, the island of Helios, already worn thin by loss. They have been given an unusually clear warning from both Tiresias and Circe: leave the cattle of the Sun untouched and sail home. There is no hidden monster to outwit and no riddle to crack. The men swear an oath to obey, and for a brief stretch everyone wants the same future.</p>
@@ -639,8 +698,8 @@
   <div class="sign">Kabuki</div>
   <div class="meta">
     A reading of Homer&rsquo;s <em>Odyssey</em>.<br>
-    Essay by Merary Rodriguez.
-  <br><span class="credits">Public-domain paintings: Arnold B&ouml;cklin (1882), J. M. W. Turner (1829), John William Waterhouse (1891, 1912), Otto Marseus van Schrieck (17th c.).</span>
+    Essay by Merary Rodriguez.<br>
+    <span class="credits">Public-domain paintings: Arnold B&ouml;cklin (1882, 1896), Jan Tengnagel (c. 1612), Henry Fuseli (1780&ndash;96), J. M. W. Turner (1829), John William Waterhouse (1891, 1912), Otto Marseus van Schrieck (17th c.).</span>
   </div>
 </footer>
 
@@ -650,15 +709,15 @@
   const progressLine = document.getElementById('progress-line');
   const stageReadout = document.getElementById('stage-readout');
   const stagePct = document.getElementById('stage-pct');
-  const PLATES = ['calypso','polyphemus','circe','sirens','penelope','becoming'];
+  const PLATES = ['calypso','polyphemus','circe','underworld','sirens','scylla','helios','penelope','becoming'];
   const plateEls = {};
   PLATES.forEach(k => plateEls[k] = document.getElementById('plate-' + k));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const CLARITY_MODES = {
-    open:   { blur: '1.2px', inner: 0.24, mid: 0.56, outer: 0.82 },
-    read:   { blur: '2.0px', inner: 0.36, mid: 0.62, outer: 0.84 },
-    reveal: { blur: '0.5px', inner: 0.16, mid: 0.44, outer: 0.76 }
+    open:   { blur: '0.4px', inner: 0.16, mid: 0.46, outer: 0.78 },
+    read:   { blur: '0.9px', inner: 0.28, mid: 0.56, outer: 0.82 },
+    reveal: { blur: '0.2px', inner: 0.12, mid: 0.38, outer: 0.72 }
   };
 
   let activePlate = 'calypso';
@@ -671,7 +730,7 @@
     if (lockMs) manualLockUntil = performance.now() + lockMs;
 
     PLATES.forEach(k => {
-      plateEls[k].style.opacity = (k === key) ? '1' : '0';
+      plateEls[k].classList.toggle('is-visible', k === key);
     });
 
     const mode = CLARITY_MODES[clarity || 'read'] || CLARITY_MODES.read;
@@ -687,7 +746,7 @@
   }
 
   document.querySelectorAll('ul.mech li[data-trial-plate]').forEach(li => {
-    const trigger = () => applyPlate(li.dataset.trialPlate, li.dataset.trialLabel, 'read', 4500);
+    const trigger = () => applyPlate(li.dataset.trialPlate, li.dataset.trialLabel, 'open', 5000);
     li.addEventListener('mouseenter', trigger);
     li.addEventListener('click', trigger);
     li.addEventListener('keydown', e => {
@@ -711,20 +770,20 @@
     stagePct.textContent = Math.round(pct * 100) + '%';
 
     if (!reducedMotion) {
-      const scale = 1.025 + Math.sin(pct * Math.PI) * 0.035;
-      const py = (-pct * 18).toFixed(1) + 'px';
+      const scale = 1.005 + Math.sin(pct * Math.PI) * 0.025;
+      const py = (-pct * 10).toFixed(1) + 'px';
       root.style.setProperty('--plate-scale', scale.toFixed(4));
       root.style.setProperty('--plate-y', py);
     }
 
     if (performance.now() < manualLockUntil) return;
 
-    if (pct > 0.94) {
+    if (pct > 0.95) {
       applyPlate('becoming', 'Becoming · Metamorphosis', 'reveal', 0);
       return;
     }
 
-    const midY = window.innerHeight * 0.44;
+    const midY = window.innerHeight * 0.46;
     const sections = Array.from(document.querySelectorAll('[data-plate]')).filter(el => el.getBoundingClientRect().height > 0);
     let chosen = sections[0];
     for (let i = 0; i < sections.length; i++) {
