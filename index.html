@@ -2,108 +2,349 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Odyssey and the Problem of Becoming</title>
 <meta name="description" content="A reading of Homer's Odyssey: how much of you can change before you are no longer you. By Kabuki.">
-<meta property="og:title" content="The Odyssey and the Problem of Becoming">
-<meta property="og:description" content="How much of you can change before you are no longer you? A reading of Homer, by Kabuki.">
 <meta property="og:type" content="article">
+<meta property="og:title" content="The Odyssey and the Problem of Becoming">
+<meta property="og:description" content="How much of you can change before you are no longer you? A reading of Homer's Odyssey, by Kabuki.">
+<meta property="og:url" content="https://meraryr.github.io/odyssey-problem-of-becoming/">
+<meta property="og:image" content="https://meraryr.github.io/odyssey-problem-of-becoming/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Odyssey and the Problem of Becoming">
+<meta name="twitter:description" content="How much of you can change before you are no longer you? A reading of Homer's Odyssey, by Kabuki.">
+<meta name="twitter:image" content="https://meraryr.github.io/odyssey-problem-of-becoming/assets/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#e8e2d2; --ink-soft:#b9c2c4; --gold:#d9b165; --gold-deep:#c69a45;
-    --sea-top:#070b16; --sea-mid:#0c1a2b; --sea-low:#12333b; --rule:rgba(217,177,101,.28);
-    --maxw:720px;
+    --bg:#060a13;
+    --ink:#eee8d8;
+    --ink-soft:#bcc6c9;
+    --gold:#dfb86b;
+    --teal:#4fa5aa;
+    --rule:rgba(223,184,107,.28);
+    --maxw:700px;
+    --topbar-h:38px;
+
+    /* Live optical glass variables */
+    --plate-blur:1.2px;
+    --plate-scale:1.025;
+    --plate-y:0px;
+    --ap-inner:0.24;
+    --ap-mid:0.56;
+    --ap-outer:0.82;
+    --warm-wash:0.09;
+    --sea-wash:0.14;
   }
+
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth; background:var(--bg)}
   body{
     margin:0; color:var(--ink); font-family:"Spectral",Georgia,serif; font-weight:400;
-    line-height:1.72; font-size:19px; -webkit-font-smoothing:antialiased;
-    background:
-      radial-gradient(120% 80% at 50% -10%, rgba(217,177,101,.10), transparent 60%),
-      linear-gradient(180deg, var(--sea-top) 0%, var(--sea-mid) 42%, var(--sea-low) 100%);
-    background-attachment:fixed;
+    line-height:1.75; font-size:19px; -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility; background:var(--bg); overflow-x:hidden;
   }
-  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px}
-  ::selection{background:rgba(217,177,101,.28); color:#fff}
 
-  /* HERO */
-  header.hero{min-height:96vh; display:flex; flex-direction:column; justify-content:center;
-    padding:64px 22px 72px; position:relative; text-align:center}
-  .kicker{font-family:"Spectral"; font-weight:400; letter-spacing:.42em; text-transform:uppercase;
-    font-size:12px; color:var(--gold); opacity:.9; margin-bottom:30px}
-  h1{font-family:"Cormorant Garamond",serif; font-weight:600; font-size:clamp(40px,9vw,86px);
-    line-height:1.02; margin:0 auto; max-width:14ch; letter-spacing:.5px; color:#f3ecd9;
-    text-shadow:0 2px 40px rgba(0,0,0,.5)}
-  .hero .q{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:clamp(21px,4.4vw,30px);
-    color:var(--gold); margin:38px auto 0; max-width:22ch; line-height:1.3}
-  .hero .sub{color:var(--ink-soft); font-size:17px; margin:26px auto 0; max-width:40ch; line-height:1.6}
-  .hero .sub em{color:var(--ink)}
-  .scroll{margin-top:52px; color:var(--gold); font-size:24px; opacity:.75; animation:bob 2.4s ease-in-out infinite}
+  /* =========================================================
+     FULL-BLEED SMOKED-GLASS MUSEUM STAGE (iOS SAFE)
+     ========================================================= */
+  .stage{
+    position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+    background:var(--bg);
+  }
+
+  .plate-stack{
+    position:absolute; inset:-3%; width:106%; height:106%;
+    transform:translate3d(0, var(--plate-y), 0) scale(var(--plate-scale));
+    filter:blur(var(--plate-blur)) saturate(0.84) contrast(1.06) brightness(0.86);
+    will-change:transform, filter;
+    transform-origin:50% 50%;
+    transition:filter 1.1s ease;
+  }
+
+  .plate{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover;
+    user-select:none; -webkit-user-drag:none;
+    will-change:opacity;
+    transition:opacity 1.15s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .field-wash{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(80% 62% at 50% 24%, rgba(223,184,107,var(--warm-wash)), transparent 72%),
+      radial-gradient(76% 62% at 50% 82%, rgba(44,122,130,var(--sea-wash)), transparent 72%);
+    mix-blend-mode:screen;
+  }
+
+  .glass-aperture{
+    position:absolute; inset:0;
+    background:
+      linear-gradient(
+        128deg,
+        rgba(244,238,219,0.055) 0%,
+        rgba(244,238,219,0.0) 32%,
+        rgba(79,165,170,0.042) 56%,
+        rgba(6,10,19,0.0) 78%,
+        rgba(223,184,107,0.04) 100%
+      ),
+      radial-gradient(
+        ellipse 86% 78% at 50% 42%,
+        rgba(6,10,19,var(--ap-inner)) 0%,
+        rgba(6,10,19,var(--ap-mid)) 60%,
+        rgba(6,10,19,var(--ap-outer)) 100%
+      );
+    transition:background 0.9s ease;
+  }
+
+  .reading-column-veil{
+    position:absolute; inset:0;
+    background:linear-gradient(
+      90deg,
+      rgba(6,10,19,0.04) 0%,
+      rgba(6,10,19,0.34) 26%,
+      rgba(6,10,19,0.42) 50%,
+      rgba(6,10,19,0.34) 74%,
+      rgba(6,10,19,0.04) 100%
+    );
+  }
+
+  .film-grain{
+    position:absolute; inset:0; opacity:0.042; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size:160px 160px;
+  }
+
+  /* =========================================================
+     SLIM DEDICATED TOP BAR (ZERO TEXT OVERLAP ON MOBILE)
+     ========================================================= */
+  .top-chrome{
+    position:fixed; top:0; left:0; right:0; z-index:30;
+    height:var(--topbar-h);
+    padding:env(safe-area-inset-top) 18px 0;
+    background:rgba(6,10,19,0.72);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(223,184,107,0.16);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .progress-line{
+    position:absolute; top:0; left:0; height:2px; width:0%;
+    background:linear-gradient(90deg, var(--teal) 0%, var(--gold) 65%, #f5edd9 100%);
+    transition:width .08s linear;
+  }
+  .stage-readout{
+    font-family:"Spectral",Georgia,serif; font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--gold); white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; max-width:74vw;
+  }
+  .stage-pct{
+    font-family:"Spectral",Georgia,serif; font-size:11.5px; letter-spacing:.12em;
+    color:var(--ink-soft); font-variant-numeric:tabular-nums;
+  }
+
+  /* =========================================================
+     CONTENT LAYER
+     ========================================================= */
+  header.hero, hr.horizon, main.wrap, footer{position:relative; z-index:5}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  ::selection{background:rgba(223,184,107,.3); color:#fff}
+
+  header.hero{
+    min-height:96vh; display:flex; flex-direction:column; justify-content:center;
+    padding:calc(var(--topbar-h) + 56px) 22px 84px; text-align:center;
+  }
+  .kicker{
+    font-family:"Spectral",Georgia,serif; font-weight:400; letter-spacing:.42em;
+    text-transform:uppercase; font-size:12px; color:var(--gold); opacity:.94; margin-bottom:28px;
+    text-shadow:0 2px 18px rgba(4,7,15,.9);
+  }
+  h1{
+    font-family:"Cormorant Garamond",serif; font-weight:600;
+    font-size:clamp(40px,8.5vw,84px); line-height:1.03; margin:0 auto;
+    max-width:14ch; letter-spacing:.4px; color:#f6f0de;
+    text-shadow:0 4px 36px rgba(4,7,15,.92), 0 1px 10px rgba(4,7,15,.85);
+  }
+  .hero .q{
+    font-family:"Cormorant Garamond",serif; font-style:italic;
+    font-size:clamp(21px,4.2vw,30px); color:var(--gold);
+    margin:36px auto 0; max-width:22ch; line-height:1.32;
+    text-shadow:0 2px 24px rgba(4,7,15,.92);
+  }
+  .hero .sub{
+    color:#d8dfe1; font-size:17.5px; margin:24px auto 0; max-width:42ch; line-height:1.64;
+    text-shadow:0 2px 20px rgba(4,7,15,.92);
+  }
+  .hero .sub em{color:#f7f2e4}
+  .scroll{margin-top:48px; color:var(--gold); font-size:22px; opacity:.8; animation:bob 2.5s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
-  @media (prefers-reduced-motion:reduce){.scroll{animation:none}}
+  @media (prefers-reduced-motion:reduce){.scroll{animation:none} .plate{transition:none} .plate-stack{transition:none}}
 
-  .horizon{height:1px; border:0; margin:0 auto; max-width:var(--maxw);
-    background:linear-gradient(90deg,transparent,var(--rule),transparent)}
+  .horizon{
+    height:1px; border:0; margin:0 auto; max-width:var(--maxw);
+    background:linear-gradient(90deg,transparent,var(--rule),transparent);
+  }
 
-  section.block{padding:60px 0 8px}
-  .eyebrow{font-family:"Spectral"; letter-spacing:.34em; text-transform:uppercase; font-size:12.5px;
-    color:var(--gold); margin:0 0 4px}
-  .block h2{font-family:"Cormorant Garamond",serif; font-weight:600; font-size:clamp(30px,6vw,44px);
-    margin:.1em 0 .5em; color:#f1e9d6; letter-spacing:.4px}
-  .block p{margin:0 0 1.15em}
+  section.block{padding:66px 0 14px}
+  .block h2{
+    font-family:"Cormorant Garamond",serif; font-weight:600;
+    font-size:clamp(30px,5.8vw,44px); margin:.1em 0 .55em;
+    color:#f6efdc; letter-spacing:.35px; line-height:1.12;
+    text-shadow:0 2px 24px rgba(4,7,15,.85);
+  }
+  .block p, .manuscript p{
+    text-shadow:0 1px 14px rgba(4,7,15,.82);
+  }
+  .block p{margin:0 0 1.18em}
   .lead{font-size:20.5px}
-  strong{color:#f4ecd8; font-weight:600}
-  em{color:#efe7d3}
-  .drop::first-letter{font-family:"Cormorant Garamond",serif; float:left; font-size:4.1em;
-    line-height:.78; padding:6px 12px 0 0; color:var(--gold); font-weight:600}
+  strong{color:#f8f2e1; font-weight:600}
+  em{color:#f3ecd8}
+  .drop::first-letter{
+    font-family:"Cormorant Garamond",serif; float:left; font-size:4.05em;
+    line-height:.78; padding:6px 12px 0 0; color:var(--gold); font-weight:600;
+  }
 
-  ul.mech{list-style:none; padding:0; margin:.4em 0 1.3em}
-  ul.mech li{position:relative; padding:.5em 0 .5em 1.2em; border-bottom:1px solid rgba(217,177,101,.12)}
-  ul.mech li:before{content:"\00B7"; position:absolute; left:.2em; color:var(--gold); font-weight:600}
+  ul.mech{list-style:none; padding:0; margin:.5em 0 1.4em}
+  ul.mech li{
+    position:relative; padding:.66em 12px .66em 1.5em;
+    border-bottom:1px solid rgba(223,184,107,.15);
+    border-radius:6px; cursor:pointer;
+    text-shadow:0 1px 14px rgba(4,7,15,.82);
+    transition:background .25s ease, border-color .25s ease;
+  }
+  ul.mech li:before{
+    content:"\00B7"; position:absolute; left:.42em; color:var(--gold); font-weight:600;
+  }
+  ul.mech li:hover, ul.mech li:focus-visible{
+    background:rgba(6,10,19,.38);
+    border-bottom-color:rgba(223,184,107,.4);
+    outline:none;
+  }
   ul.mech b{color:var(--gold); font-weight:600}
 
-  /* MOTIF */
-  .motif{margin:66px auto; text-align:center; padding:40px 22px;
-    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule)}
-  .motif .label{font-family:"Spectral",Georgia,serif; font-size:12px; letter-spacing:.3em;
-    text-transform:uppercase; color:var(--gold); opacity:.85; margin:0 0 14px}
-  .motif p{font-family:"Cormorant Garamond",serif; font-size:clamp(22px,4.6vw,30px);
-    line-height:1.42; margin:.15em 0; color:#f3ecd9}
+  /* MOTIF GLASS PANEL */
+  .motif{
+    margin:68px auto; text-align:center; padding:44px 24px;
+    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+    background:rgba(6,10,19,.34);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    border-radius:4px;
+  }
+  .motif p{
+    font-family:"Cormorant Garamond",serif; font-size:clamp(22px,4.5vw,31px);
+    line-height:1.42; margin:.16em 0; color:#f6f0de;
+    text-shadow:0 2px 20px rgba(4,7,15,.9);
+  }
   .motif .eq{color:var(--gold); font-style:italic}
 
-  blockquote.pull{margin:34px 0; padding:6px 0 6px 22px; border-left:2px solid var(--gold);
-    font-family:"Cormorant Garamond",serif; font-style:italic; font-size:24px; line-height:1.4; color:#f0e8d4}
+  blockquote.pull{
+    margin:36px 0; padding:10px 0 10px 22px; border-left:2px solid var(--gold);
+    font-family:"Cormorant Garamond",serif; font-style:italic;
+    font-size:24px; line-height:1.42; color:#f5eedb;
+    text-shadow:0 2px 20px rgba(4,7,15,.88);
+  }
 
-  /* FULL ESSAY */
+  /* COLLAPSIBLE FULL MANUSCRIPT & CHAPTER INDEX */
   details.full{margin:30px 0 10px; border-top:1px solid var(--rule)}
-  details.full>summary{list-style:none; cursor:pointer; text-align:center; padding:34px 0 6px;
-    font-family:"Spectral"; letter-spacing:.24em; text-transform:uppercase; font-size:13px; color:var(--gold)}
+  details.full>summary{
+    list-style:none; cursor:pointer; text-align:center; padding:38px 0 12px;
+    font-family:"Spectral",Georgia,serif; letter-spacing:.24em;
+    text-transform:uppercase; font-size:13px; color:var(--gold);
+    text-shadow:0 2px 16px rgba(4,7,15,.9);
+  }
   details.full>summary::-webkit-details-marker{display:none}
-  details.full>summary .hint{display:block; font-family:"Cormorant Garamond",serif; font-style:italic;
-    letter-spacing:normal; text-transform:none; font-size:18px; color:var(--ink-soft); margin-top:10px}
+  details.full>summary .hint{
+    display:block; font-family:"Cormorant Garamond",serif; font-style:italic;
+    letter-spacing:normal; text-transform:none; font-size:18.5px;
+    color:#ced7da; margin-top:10px;
+  }
   details.full[open]>summary .plus{display:none}
-  .manuscript{padding-top:14px}
-  .manuscript .chapter{padding:40px 0 8px}
-  .manuscript .chapter+.chapter{border-top:1px solid rgba(217,177,101,.14)}
-  .manuscript h3{font-family:"Cormorant Garamond",serif; font-weight:600; font-size:clamp(24px,5vw,34px);
-    color:#f1e9d6; line-height:1.12; margin:.2em 0 .9em}
-  .manuscript h3 .numeral{color:var(--gold); font-style:italic}
-  .manuscript p{margin:0 0 1.12em; color:#dfe0d4}
 
-  footer{text-align:center; padding:70px 22px 90px}
-  footer .sign{font-family:"Cormorant Garamond",serif; font-size:30px; color:var(--gold); font-style:italic}
-  footer .meta{color:var(--ink-soft); font-size:14px; letter-spacing:.06em; margin-top:14px; line-height:1.7}
-  footer .meta a{color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(217,177,101,.4)}
-  @media (max-width:520px){ body{font-size:18px} .wrap{padding:0 18px} header.hero{padding:52px 18px 60px} }
+  .chapter-index{
+    margin:24px 0 12px; padding:18px 18px 16px;
+    background:rgba(6,10,19,.56);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border:1px solid rgba(223,184,107,.2); border-radius:8px;
+  }
+  .ci-group+.ci-group{margin-top:12px; padding-top:12px; border-top:1px solid rgba(223,184,107,.12)}
+  .ci-label{
+    display:block; font-size:11px; letter-spacing:.26em; text-transform:uppercase;
+    color:var(--gold); opacity:.9; margin-bottom:8px;
+  }
+  .ci-pills{display:flex; flex-wrap:wrap; gap:6px}
+  .ch-pill{
+    text-decoration:none; font-size:13.5px; color:#d0d8db;
+    padding:4px 10px; border-radius:999px;
+    border:1px solid rgba(223,184,107,.22); background:rgba(6,10,19,.45);
+    transition:all .18s ease;
+  }
+  .ch-pill span{color:var(--gold); font-family:"Cormorant Garamond",serif; font-style:italic; margin-right:3px}
+  .ch-pill:hover{color:#fff; border-color:var(--gold); background:rgba(223,184,107,.16)}
+
+  .manuscript{padding-top:10px}
+  .manuscript .chapter{padding:48px 0 12px; scroll-margin-top:54px}
+  .manuscript .chapter+.chapter{border-top:1px solid rgba(223,184,107,.16)}
+  .manuscript h3{
+    font-family:"Cormorant Garamond",serif; font-weight:600;
+    font-size:clamp(24px,5vw,35px); color:#f6efdc; line-height:1.14; margin:.2em 0 .9em;
+    text-shadow:0 2px 24px rgba(4,7,15,.88);
+  }
+  .manuscript h3 .numeral{color:var(--gold); font-style:italic}
+  .manuscript p{margin:0 0 1.12em; color:#ebe8dc}
+
+  footer{text-align:center; padding:88px 22px 108px}
+  footer .sign{
+    font-family:"Cormorant Garamond",serif; font-size:32px; color:var(--gold);
+    font-style:italic; text-shadow:0 2px 22px rgba(4,7,15,.92);
+  }
+  footer .meta{
+    color:#ccd5d8; font-size:14px; letter-spacing:.05em; margin-top:14px; line-height:1.75;
+    text-shadow:0 2px 16px rgba(4,7,15,.9);
+  }
+  footer .credits{
+    display:inline-block; margin-top:10px; font-size:12.5px; color:var(--ink-soft); opacity:.82; max-width:52ch;
+  }
+
+  @media (max-width:640px){
+    body{font-size:17.5px}
+    .wrap{padding:0 18px}
+    header.hero{padding:calc(var(--topbar-h) + 42px) 18px 72px}
+    .top-chrome{padding:env(safe-area-inset-top) 12px 0}
+    .stage-readout{font-size:10.5px; letter-spacing:.15em}
+    .reading-column-veil{
+      background:linear-gradient(180deg, rgba(6,10,19,.18) 0%, rgba(6,10,19,.28) 50%, rgba(6,10,19,.18) 100%);
+    }
+  }
 </style>
 </head>
 <body>
 
-<header class="hero">
+<div class="stage" aria-hidden="true">
+  <div class="plate-stack" id="plate-stack">
+    <img class="plate" id="plate-calypso" src="assets/calypso.jpg" alt="Arnold Böcklin, Odysseus and Calypso (1882)" fetchpriority="high" style="object-position:42% 38%; opacity:1">
+    <img class="plate" id="plate-polyphemus" src="assets/polyphemus.jpg" alt="J. M. W. Turner, Ulysses Deriding Polyphemus (1829)" decoding="async" style="object-position:45% 50%; opacity:0">
+    <img class="plate" id="plate-circe" src="assets/circe.jpg" alt="John William Waterhouse, Circe Offering the Cup to Ulysses (1891)" decoding="async" style="object-position:50% 30%; opacity:0">
+    <img class="plate" id="plate-sirens" src="assets/sirens.jpg" alt="John William Waterhouse, Ulysses and the Sirens (1891)" decoding="async" style="object-position:62% 42%; opacity:0">
+    <img class="plate" id="plate-penelope" src="assets/penelope.jpg" alt="John William Waterhouse, Penelope and the Suitors (1912)" decoding="async" style="object-position:46% 36%; opacity:0">
+    <img class="plate" id="plate-becoming" src="assets/becoming.jpg" alt="Otto Marseus van Schrieck, Thistles and Butterflies (17th c.)" decoding="async" style="object-position:50% 32%; opacity:0">
+  </div>
+  <div class="field-wash"></div>
+  <div class="glass-aperture" id="glass-aperture"></div>
+  <div class="reading-column-veil"></div>
+  <div class="film-grain"></div>
+</div>
+
+<div class="top-chrome" role="region" aria-label="Reading progress">
+  <div class="progress-line" id="progress-line"></div>
+  <div class="stage-readout" id="stage-readout">The Shore · Calypso</div>
+  <div class="stage-pct" id="stage-pct">0%</div>
+</div>
+
+<header class="hero" id="top" data-plate="calypso" data-stage="The Shore · Calypso" data-clarity="open">
   <div class="kicker">A Reading of the Odyssey</div>
   <h1>The Odyssey and the Problem of Becoming</h1>
   <p class="q">How much of you can change before you are no longer you?</p>
@@ -114,30 +355,29 @@
 <hr class="horizon">
 
 <main class="wrap">
-
-  <section class="block">
+<section class="block" id="overview" data-plate="calypso" data-stage="The Shore · Calypso" data-clarity="read">
     <h2>An adventure that is secretly a question about you</h2>
     <p class="lead drop">The <em>Odyssey</em> looks like a war story with monsters in it, a soldier fighting his way home. Turn it around and it becomes the oldest question we have about ourselves: <strong>how much of you can change before you are no longer you?</strong></p>
     <p>Odysseus leaves Ithaca a young king and returns twenty years later as a stranger: older, scarred, alone, having lost every man who sailed with him. Ithaca changed too. His son grew up without him, his mother died waiting, and his wife learned to organize a household around an absence. Coming home stops being a matter of distance. Two lives drifted apart for twenty years, and the second half of the poem traces the slow work of making them legible to one another again.</p>
     <p>The real subject of the poem is what survives the journey.</p>
   </section>
 
-  <section class="block">
+<section class="block" id="trials" data-plate="sirens" data-stage="Seven Trials · The Voyage" data-clarity="read">
     <h2>Seven trials, one experiment</h2>
     <p>Read the trials as a single experiment run seven ways. Each one strips away a different anchor we assume holds a self together, then asks whether anything remains.</p>
     <ul class="mech">
-      <li><b>The Lotus</b> dissolves memory. The men forget they ever wanted home, showing that desire can be severed from the past.</li>
-      <li><b>The Cyclops</b> takes his name. To survive, Odysseus becomes &ldquo;Nobody,&rdquo; separating the person from the label that identifies him.</li>
-      <li><b>Circe</b> takes the body. His men keep their minds while trapped inside pigs, splitting identity from recognizable form.</li>
-      <li><b>The Underworld</b> takes the body entirely. Odysseus knows his mother, and three times his arms close on nothing: recognition without recovery.</li>
-      <li><b>The Sirens</b> set his present self against the earlier self who tied him to the mast, forcing the question of which version gets to decide.</li>
-      <li><b>Scylla</b> forces him to trade six men for the ship. Continuity sometimes survives by accepting irreversible loss.</li>
-      <li><b>Helios</b> shrinks the future until hunger overrides everything the crew knows. A warning can stay intact in memory and still fail.</li>
+      <li data-trial-plate="calypso" data-trial-label="Trial I · The Lotus" tabindex="0"><b>The Lotus</b> dissolves memory. The men forget they ever wanted home, showing that desire can be severed from the past.</li>
+      <li data-trial-plate="polyphemus" data-trial-label="Trial II · The Cyclops" tabindex="0"><b>The Cyclops</b> takes his name. To survive, Odysseus becomes &ldquo;Nobody,&rdquo; separating the person from the label that identifies him.</li>
+      <li data-trial-plate="circe" data-trial-label="Trial III · Circe" tabindex="0"><b>Circe</b> takes the body. His men keep their minds while trapped inside pigs, splitting identity from recognizable form.</li>
+      <li data-trial-plate="circe" data-trial-label="Trial IV · The Underworld" tabindex="0"><b>The Underworld</b> takes the body entirely. Odysseus knows his mother, and three times his arms close on nothing: recognition without recovery.</li>
+      <li data-trial-plate="sirens" data-trial-label="Trial V · The Sirens" tabindex="0"><b>The Sirens</b> set his present self against the earlier self who tied him to the mast, forcing the question of which version gets to decide.</li>
+      <li data-trial-plate="sirens" data-trial-label="Trial VI · Scylla" tabindex="0"><b>Scylla</b> forces him to trade six men for the ship. Continuity sometimes survives by accepting irreversible loss.</li>
+      <li data-trial-plate="polyphemus" data-trial-label="Trial VII · Helios" tabindex="0"><b>Helios</b> shrinks the future until hunger overrides everything the crew knows. A warning can stay intact in memory and still fail.</li>
     </ul>
     <p>One by one the poem removes memory, name, body, and the people who could recognize him, and something still crosses. <strong>A thread: one state growing out of the one before it.</strong></p>
   </section>
 
-  <section class="block">
+<section class="block" id="synthesis" data-plate="penelope" data-stage="Ithaca · Penelope &amp; The Bed" data-clarity="read">
     <h2>What it actually says</h2>
     <p>The poem offers no untouched core hidden inside a person. What makes a self continuous is <strong>the unbroken history of one version of you becoming the next.</strong></p>
     <p>The scar shows this in flesh. A wound altered Odysseus&rsquo;s body, and years later that same alteration is how his old nurse knows him. <em>The change itself becomes the proof.</em> The marriage bed carries the idea further. Odysseus built it around a rooted olive tree, anchored in the ground and shaped into architecture without being uprooted. Penelope recognizes him because he holds a detail that belongs to neither of them alone, only to the history <em>between</em> them.</p>
@@ -145,17 +385,31 @@
     <p>A caterpillar does not become a butterfly by keeping a tiny unchanged piece hidden inside itself. It becomes, and we do not say it died while a stranger took its place. That small word, <em>became</em>, carries the whole poem.</p>
   </section>
 
-  <div class="motif">
+<div class="motif" id="formula" data-plate="becoming" data-stage="Becoming · Translation Across States" data-clarity="reveal">
     <p>Self <span class="eq">&ne;</span> an unchanged core.</p>
     <p>Self <span class="eq">=</span> the unbroken history of one state becoming the next.</p>
   </div>
 
-  <details class="full">
+  <details class="full" id="full-essay">
     <summary><span class="plus">&#9660;</span> Read the full essay
       <span class="hint">Fourteen chapters: the whole voyage, from Calypso to the bed that cannot move.</span>
     </summary>
+    <nav class="chapter-index" aria-label="Essay chapters">
+      <div class="ci-group">
+        <span class="ci-label">The Voyage</span>
+        <div class="ci-pills"><a href="#ch-1" class="ch-pill" data-jump-plate="calypso"><span>I</span> Calypso</a><a href="#ch-2" class="ch-pill" data-jump-plate="calypso"><span>II</span> Lotus</a><a href="#ch-3" class="ch-pill" data-jump-plate="polyphemus"><span>III</span> Cyclops</a><a href="#ch-4" class="ch-pill" data-jump-plate="circe"><span>IV</span> Circe</a><a href="#ch-5" class="ch-pill" data-jump-plate="circe"><span>V</span> Underworld</a><a href="#ch-6" class="ch-pill" data-jump-plate="sirens"><span>VI</span> Sirens</a><a href="#ch-7" class="ch-pill" data-jump-plate="sirens"><span>VII</span> Scylla</a><a href="#ch-8" class="ch-pill" data-jump-plate="polyphemus"><span>VIII</span> Helios</a></div>
+      </div>
+      <div class="ci-group">
+        <span class="ci-label">Ithaca</span>
+        <div class="ci-pills"><a href="#ch-9" class="ch-pill" data-jump-plate="penelope"><span>IX</span> Argos</a><a href="#ch-10" class="ch-pill" data-jump-plate="penelope"><span>X</span> The Scar</a><a href="#ch-11" class="ch-pill" data-jump-plate="penelope"><span>XI</span> Telemachus</a><a href="#ch-12" class="ch-pill" data-jump-plate="penelope"><span>XII</span> Penelope</a><a href="#ch-13" class="ch-pill" data-jump-plate="penelope"><span>XIII</span> The Bed</a></div>
+      </div>
+      <div class="ci-group">
+        <span class="ci-label">Becoming</span>
+        <div class="ci-pills"><a href="#ch-14" class="ch-pill" data-jump-plate="becoming"><span>XIV</span> Becoming</a></div>
+      </div>
+    </nav>
     <div class="manuscript">
-    <section class="chapter">
+<section class="chapter" id="ch-1" data-plate="calypso" data-stage="Chapter I · Calypso" data-clarity="read">
       <h3><span class="numeral">I</span>&nbsp; How Much of You Can Change Before You Are No Longer You?</h3>
         <p>How much of you can change before you are no longer you? Your face, your body, your name, your memories, your desires: suppose all of them changed.</p>
         <p>Suppose twenty years passed between the person who left and the person who returned. The people who loved you grew older without you, and some of them died. Your child became an adult carrying only the story of your name. Your body accumulated wounds, your loyalties were tested, your desires shifted, and you learned things the person who left could never have anticipated. If you finally walked back through the door, continuity would not be obvious.</p>
@@ -173,7 +427,7 @@
         <p>That is where an ancient epic starts to feel uncomfortably close to ordinary life. The deepest fear beneath the <em>Odyssey</em>&rsquo;s trials is surviving your own life: continuing after the future that once organized you has quietly vanished, after the person you were trying to become stops feeling possible, after whatever gave movement its direction stops pulling. The body goes on, routine goes on, and time goes on. Direction can disappear long before any of them do.</p>
         <p>One of the voyage&rsquo;s earliest threats is forgetting: a flower, a meal, and a group of exhausted men who eat, lie down, and grow content. Their bodies, names, and companions all survive intact, while memory quietly loosens its grip on desire. Death ends the traveler. Forgetting leaves the traveler alive while dissolving the thread that made the journey a journey. Ithaca has not disappeared. It has simply stopped mattering.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-2" data-plate="calypso" data-stage="Chapter II · Lotus" data-clarity="read">
       <h3><span class="numeral">II</span>&nbsp; The Flower That Makes Home Disappear</h3>
         <p>The first strange threat beyond ordinary war does not roar. It blooms.</p>
         <p>After leaving Troy and clashing with the Cicones, Odysseus and his men are blown far off course. They are exhausted, displaced, and at the mercy of a sea indifferent to where they intended to go. When they reach the land of the Lotus-Eaters, Odysseus sends men ashore. The inhabitants do not attack them; they offer food. The men eat the lotus, and nothing dramatic happens. No blood, no violence, no chains. They simply stop wanting to leave.</p>
@@ -189,7 +443,7 @@
         <p>Even outside myth, the pattern feels familiar. Most lives do not lose direction through a single catastrophe. Direction fades through accommodation. You can stop reaching for something without ever deciding to surrender it. A relationship grows distant one ordinary day at a time, a promise stops governing your actions long before anyone admits it broke, and a future vanishes so gradually that no single moment looks like loss. The lotus compresses that slow drift into a single afternoon. Ships, sea, Ithaca, and men all remain; only the relationship that made return matter is gone.</p>
         <p>Odysseus drags his crew back before they can consent to becoming men for whom return means nothing. Whether that counts as rescue or coercion depends on which version of the men holds the stronger claim. Homer leaves the question open. He has shown that desire can detach from memory, and that a destination can lose its meaning without moving. In the next encounter, the pressure reverses: Odysseus will survive only by giving up the primary tool human beings use to tell the world who they are. His name.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-3" data-plate="polyphemus" data-stage="Chapter III · Cyclops" data-clarity="read">
       <h3><span class="numeral">III</span>&nbsp; The Man Who Survived by Becoming Nobody</h3>
         <p>Being known can save a life, and it can destroy one. Odysseus is about to discover both.</p>
         <p>After leaving the Lotus-Eaters, he and his men reach the land of the Cyclopes and enter a cave stocked with baskets of cheese, vessels of milk, and pens of lambs and kids. His crew wants to take what they can and leave, while Odysseus insists on waiting to meet whoever lives there. He enters expecting <em>xenia</em>, the ancient code of hospitality binding host and stranger. Polyphemus lives outside that code. When the Cyclops returns, he rolls an enormous stone across the mouth of the cave, sealing the exit, and begins eating Odysseus&rsquo;s men. Guest becomes food; host becomes predator.</p>
@@ -208,7 +462,7 @@
         <p>Identity clearly reaches past the boundary of the skin, into names, reputations, other minds, and futures we will not witness. The Lotus severed continuity across time; the Cyclops severs continuity across minds. The self begins to look less like a sealed treasure carried inside the traveler than a living network of connections stretching backward through memory, forward through intention, and outward through recognition. None of those links is guaranteed. In a dark cave, Odysseus saves himself by cutting one of them, and moments later on open water nearly destroys himself tying it back together. He could survive being Nobody. What he could not bear was Nobody being remembered in his place.</p>
         <p>Next, the poem pushes deeper still: past memory, past name, into the physical shape of the person itself.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-4" data-plate="circe" data-stage="Chapter IV · Circe" data-clarity="read">
       <h3><span class="numeral">IV</span>&nbsp; When the Body Stops Looking Like You</h3>
         <p>Being forgotten carries one kind of fear, and being remembered under the wrong name carries another. Circe&rsquo;s island introduces something sharper: remaining conscious enough to know who you are while the body carrying that knowledge no longer looks human.</p>
         <p>The scene begins almost gently. Smoke rises through the trees above a stone house surrounded by wolves and lions that do not attack the men who approach. They behave with an eerie tameness, as if something wild remains in their bodies while something else has been rearranged. Inside, Circe sits weaving and singing. She welcomes Odysseus&rsquo;s men, offers them food and wine, and once again danger arrives dressed as hospitality. They eat, she touches them with her wand, and they become swine.</p>
@@ -220,7 +474,7 @@
         <p>Odysseus leaves Circe delayed, fed, loved, and wiser about how unstable the line between human and animal can be. Circe embodies danger, desire, delay, and knowledge at once, and she is also the one who tells him where he must sail next: down, toward the dead.</p>
         <p>Before Odysseus sails there, Circe leaves behind a quieter truth than the spectacle of transformation. When she restores his men to human shape, Homer notes that they emerge younger, taller, and fairer than before. They do not reset to the instant before they ate her meal. Even a reversal produces a new state carrying the transformation forward, and alteration enters continuity once again. A single person can cross radically different forms without being reducible to any one of them, while form still decides what can be perceived, how others respond, and which possibilities remain open. The body is participation, one of the ways a self enters a world. Circe closes the gap between mind and body again, and the men walk back onto the beach, leaving the question open behind them: if the form through which you live can change, how much of who you are belongs to the form itself?</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-5" data-plate="circe" data-stage="Chapter V · Underworld" data-clarity="read">
       <h3><span class="numeral">V</span>&nbsp; What Remains When the Body Is Gone?</h3>
         <p>Circe restores the bodies of Odysseus&rsquo;s men, then sends him somewhere bodies cannot follow. To get home, he must travel to the dead. After years of straining toward Penelope, Telemachus, his father, and his island, the road forward bends backward toward those whose journeys have already closed.</p>
         <p>Odysseus sails to the edge of the world, where the light thins and the ordinary landmarks of human life drop away. He digs a trench, pours offerings, and sacrifices animals. Blood enters the earth, and the dead begin to gather as shades, neither solid bodies nor pure memories. Something recognizable persists after the organism that once carried it is gone.</p>
@@ -237,7 +491,7 @@
         <p>If identity is carried partly through other people, those external pieces are mortal too. When the people who knew our earliest versions die, we do not stop being ourselves, yet particular versions of us become impossible to verify from the outside. Things about a child only a parent remembered, private jokes whose sole audience is gone, names spoken only by voices that no longer exist: the archive of the self loses witnesses. That is why losing someone can feel like losing part of yourself. Certain relationships exist only between particular histories, and when one history ends, that version of the relation closes with it.</p>
         <p>Odysseus sails out of the Underworld carrying knowledge about the road ahead and a harder truth about the road behind: it is disappearing, person by person and year by year. Yet he keeps sailing, because unlike the recognizable dead, he can still produce a next moment memory has never contained. Ahead waits a sharper test. The Lotus-Eaters lost the desire for home when memory loosened; the Sirens leave memory untouched and make the present strong enough to override it. The question now is whether someone who remembers everything can still trust the version of himself who is about to choose.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-6" data-plate="sirens" data-stage="Chapter VI · Sirens" data-clarity="read">
       <h3><span class="numeral">VI</span>&nbsp; When You Know Better and Still Want It</h3>
         <p>The Lotus-Eaters forgot. Odysseus will have no such excuse. By the time his ship nears the Sirens, he knows who he is, where he is sailing, and what waits on the shore if he listens, and he wants to listen anyway. The Sirens leave memory intact and recruit desire in spite of it.</p>
         <p>Circe warns him before they arrive: the Sirens sit in a meadow heaped with human bones and shrinking skin, and men who stop to hear their song never return home to their families. Odysseus tells his crew to soften beeswax and press it into their ears so they hear nothing. For himself, he wants the song, so he gives a second order: tie me to the mast, bind me tightly, and if I beg to be released, pull the ropes tighter.</p>
@@ -253,7 +507,7 @@
         <p>That leaves an uneasy lesson. Continuity sometimes requires refusing the present self on behalf of a longer history, yet that same principle can curdle into a trap. People get locked inside outdated promises and obsolete identities, and an earlier self holds no automatic authority simply because it arrived first. The mast provides no universal rule, because no neutral observer stands outside the sequence of moments to arbitrate between them.</p>
         <p>The Sirens expose the quiet instability inside the phrase <em>I know what I want.</em> Which <em>I</em>, at what moment, under what conditions, and for how long? Past memory can remain fully intact and still lose the argument. The mast functions as a bridge between selves separated by time: an earlier Odysseus leaves instructions, a later Odysseus rejects them, the crew holds the agreement anyway, and an even later Odysseus inherits the survival. Past intention, present desire, and future survival all occupy the same body across different minutes, and the rope connects them.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-7" data-plate="sirens" data-stage="Chapter VII · Scylla" data-clarity="read">
       <h3><span class="numeral">VII</span>&nbsp; When Every Way Forward Costs Something</h3>
         <p>The mast worked because a future still existed in which everyone survived. Scylla removes that future. No rope, clever name, disguise, or prior instruction can solve a narrow strait that offers only two ways to lose.</p>
         <p>On one side churns Charybdis, where the sea itself turns into a mouth, pulling water down into a violent funnel and vomiting it back up. A ship caught there is swallowed whole. On the opposite cliff waits Scylla: six heads, six mouths, six men. Circe has already given Odysseus one of the hardest instructions in the poem: do not stop to fight Scylla, do not try to save everyone, keep rowing.</p>
@@ -267,7 +521,7 @@
         <p>Where Anticleia could be remembered without being recovered, Scylla&rsquo;s victims become part of the price of continued movement. The voyage after the strait carries fewer people, different memories, and a heavier guilt. And an extra cruelty sharpens the decision: Circe warned Odysseus about Scylla, and he deliberately withheld that warning from his men so panic would not freeze the oars. The choice is asymmetric as well as tragic. One person holds knowledge that changes the meaning of what everyone else is about to walk into. Leadership shifts when every available future harms someone: consent breaks down, costs cannot be shared evenly, and some people who pay for preserving the whole never survive to see what was preserved. In such moments, choosing determines the shape of the loss rather than avoiding it.</p>
         <p>That is why &ldquo;between Scylla and Charybdis&rdquo; outlived the myth. It names a constrained landscape where every trajectory crosses damage: two unacceptable futures and the necessity of moving anyway. Odysseus moves, six men do not, and the ship clears the rocks altered. Up to now, survival looked like keeping enough continuity intact to keep going. Scylla exposes the price hidden inside the phrase <em>enough continuity.</em> Enough for whom? Enough of what? Measured at which scale? The sea grows quiet behind them, and those questions remain. The ship is still moving, which is not the same thing as everyone being saved.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-8" data-plate="polyphemus" data-stage="Chapter VIII · Helios" data-clarity="read">
       <h3><span class="numeral">VIII</span>&nbsp; When the Future Becomes Too Far Away</h3>
         <p>Hunger changes the size of the future. When you are safe, tomorrow can matter, next month can matter, home and promises can matter. Under prolonged deprivation, the horizon contracts until the body asks a simpler question: what keeps me alive today?</p>
         <p>Odysseus and his remaining crew reach Thrinacia, the island of Helios, already worn thin by loss. They have been given an unusually clear warning from both Tiresias and Circe: leave the cattle of the Sun untouched and sail home. There is no hidden monster to outwit and no riddle to crack. The men swear an oath to obey, and for a brief stretch everyone wants the same future.</p>
@@ -284,7 +538,7 @@
         <p>This is the collective counterpart to the Sirens. Tied to the mast, Odysseus survived because rope, wood, crew, and prior instruction stood outside the desire seizing him. On Thrinacia, Odysseus is absent and every remaining enforcer sits inside the same hunger. There is no crew outside the crew capable of tightening the rope. When the rule and the temptation occupy the exact same exhausted bodies, the group eventually rewrites the rule. Self-control requires some boundary that survives the state threatening it; here, no place remains for authority to stand.</p>
         <p>When the sea closes over the wreckage, Odysseus is left with a bleak kind of vindication. He obeyed, he was right, and everyone else is dead. Being right is not the same thing as preserving the system. Home still pulls, memory and name remain, and the voyage stays possible, yet the world that sailed from Troy with him is gone. Odysseus now carries a destination and an archive of people who can no longer answer back. For homecoming to mean anything beyond reaching land, that solitary <em>I</em> will somehow have to enter a <em>we</em> again.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-9" data-plate="penelope" data-stage="Chapter IX · Argos" data-clarity="read">
       <h3><span class="numeral">IX</span>&nbsp; The Stranger Who Comes Home</h3>
         <p>Odysseus reaches Ithaca asleep. After twenty years of striving, there is something almost absurd in how it happens: he does not stand at the bow watching his island rise from the water or drop to his knees on the beach. The Phaeacians lift him unconscious from their ship, lay him on the shore he spent a decade fighting to reach, and sail away.</p>
         <p>For the first time since Troy, the geographic distance between Odysseus and Ithaca is zero. Yet when he wakes, he has no idea where he is. Athena has wrapped the island in mist so the familiar shoreline looks foreign, and Odysseus fears he has been dumped on some strange coast. The destination has been reached before recognition catches up.</p>
@@ -300,7 +554,7 @@
         <p>What makes the scene devastating is that Argos requires no argument, no name, no scar, and no story about Troy. Continuity crosses beneath language through a sensory bond the poem never bothers to explain. For one quiet instant, Odysseus exists in Ithaca because a creature who knew him before the war answers back to what has returned.</p>
         <p>The voyage collapsed from <em>we</em> into <em>I</em>. Now homecoming begins moving the other way, reconnecting what remains one thread at a time, until <em>I</em> becomes legible to another and the possibility of <em>we</em> opens again.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-10" data-plate="penelope" data-stage="Chapter X · The Scar" data-clarity="read">
       <h3><span class="numeral">X</span>&nbsp; The Scar That Remembers</h3>
         <p>Some wounds disappear when they heal. Others become part of the evidence that you were there.</p>
         <p>Inside his own house, Odysseus remains disguised as an old beggar. Penelope instructs the household to care for the stranger, and Eurycleia comes forward to wash his feet. She has known Odysseus longer than almost anyone alive, having nursed him as a child long before Troy, Polyphemus, or Calypso. Memory is intact, affection is intact, and the man himself sits inches from her, yet his altered face gives her nothing to hold onto.</p>
@@ -314,7 +568,7 @@
         <p>At the exact instant recognition succeeds, it turns dangerous again. At sea, Odysseus endangered his crew because he could not bear remaining Nobody; inside his own hall, he survives only because someone who knows exactly who he is agrees to keep his name unspoken. Ratification cannot happen in a single flash where Ithaca flips from <em>stranger</em> to <em>Odysseus</em>. It builds privately before it can become public, accumulating relation by relation across a dying dog at the gate, an old nurse holding a basin, a son learning his father from scratch, and a wife who refuses to believe too quickly.</p>
         <p>Eurycleia&rsquo;s witness reaches deeper than heroic fame. Her memory goes back beneath the warrior and the famous strategist to the child whose skin was opened by a boar and healed imperfectly. <em>Kleos</em> preserves what others hear about you; a scar preserves something that happened to you. One is story traveling outward, and the other is history written inward. Odysseus returns with almost no human witnesses left from his voyage at sea, yet his body carries witnesses of its own: consequences that outlived the events that made them. For one instant, two archives meet, her memory and his flesh, and Odysseus becomes recognizable in the contact. Nothing rolls backward; twenty years remain unhealed and undone. Homecoming finds a way to recognize <em>through</em> change rather than erasing it.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-11" data-plate="penelope" data-stage="Chapter XI · Telemachus" data-clarity="read">
       <h3><span class="numeral">XI</span>&nbsp; The Father He Never Knew</h3>
         <p>How do you recognize someone you do not remember?</p>
         <p>Telemachus has spent his entire life inside the shadow of his father&rsquo;s name. <em>Odysseus</em> belongs to the house, the kingdom, the war, Penelope&rsquo;s waiting, the suitors draining the estate, and the endless rumor about whether the king is alive or dead. Telemachus grew up inside the consequences of his father&rsquo;s existence while barely growing up with his father at all. Odysseus sailed for Troy when Telemachus was an infant.</p>
@@ -329,7 +583,7 @@
         <p>Planning together against the suitors is therefore far more than tactics. For the first time, father and son generate shared history in real time. A decision, a secret, a risk, and a future become theirs. A relation that survived mostly as absence starts accumulating live events, reversing the collapse on Helios&rsquo;s island from <em>we</em> back out of <em>I</em>.</p>
         <p>Yet Homer keeps the hardest test for last. Telemachus can accept Odysseus partly because he holds so little adult memory to contradict the man standing in front of him. Penelope holds years of lived memory: a marriage, a household, and private knowledge built beside the real man rather than from stories about his absence. That makes her harder to convince, because the person who knew you best often holds the strongest evidence against accepting what you have become. Telemachus had to decide whether a stranger could become his father. Penelope faces a sharper question: whether this stranger can still be her husband.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-12" data-plate="penelope" data-stage="Chapter XII · Penelope" data-clarity="read">
       <h3><span class="numeral">XII</span>&nbsp; Penelope Refuses the Answer</h3>
         <p>Everyone else is ready for Penelope to believe him. Penelope is not.</p>
         <p>By the time Odysseus stands before her in the hall, the house has already started reorganizing around his return. The suitors are dead, Telemachus accepts him, Eurycleia knows him, and the private secret is turning into public fact. Still, Penelope sits apart, watching, listening, and withholding consent. After everything the <em>Odyssey</em> has shown about how easily recognition can mislead, that refusal looks intelligent rather than cold.</p>
@@ -343,7 +597,7 @@
         <p>Two trajectories have survived apart for twenty years and finally crossed, yet intersection is still short of reunion. They need evidence that neither person could produce alone, something anchored in the history between them. Penelope knows where to reach. Turning to Eurycleia, she gives a calm instruction: bring the sturdy marriage bed outside the bridal chamber Odysseus himself built, and spread blankets on it.</p>
         <p>Odysseus flares up immediately, dropping every trace of strategy. The man who lied smoothly to monsters, kings, and gods hears one impossible order and loses his composure. Move the bed? Nobody could move that bed without sawing through what holds it together. Penelope has touched the one structure that belongs to the history between them.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-13" data-plate="penelope" data-stage="Chapter XIII · The Bed" data-clarity="read">
       <h3><span class="numeral">XIII</span>&nbsp; The Bed That Cannot Move</h3>
         <p><em>Move the bed.</em> It is a plain instruction, and Odysseus reacts as though Penelope has proposed tearing something out of the earth. In a literal sense, she has.</p>
         <p>Long before Troy, Polyphemus, or Calypso, a thick-leaved olive tree grew inside the courtyard where Odysseus and Penelope would make their room. Rather than felling it and hauling the timber elsewhere, Odysseus built the stone chamber around it, fitted the roof and doors, lopped off the leafy crown, and planed the rooted trunk straight from the ground to form the bedpost, boring it with an auger, inlaying it with gold, silver, and ivory, and stretching oxhide straps across the frame. The bed could never be carried into a hallway unless someone cut through its rooted base.</p>
@@ -362,7 +616,7 @@
         <p>In the poem&rsquo;s final book, Homer braids these strands of evidence together one last time when Odysseus walks out to the orchard to meet his aging father, Laertes. When Laertes asks for clear proof, Odysseus shows him the boar-hunt scar on his leg and then walks him through the living landscape of his childhood, naming the exact fruit trees his father gave him when he was a small boy following behind him (thirteen pear trees, ten apple trees, and forty fig trees) alongside the fifty rows of vines Laertes promised him. In a single quiet exchange, physical trace in the body, rooted environment, and shared memory converge.</p>
         <p>Returning to the question that opened the poem, how much of you can change before you are no longer you, the bed and the orchard offer no percentage, no threshold, and no untouched core sealed away from time. They offer a living relation. A rooted structure can be cut, shaped, and weathered across twenty years while staying continuous with its origin; a person can return altered and still be known because enough links remain for history to run through what they have become. Odysseus crossed the world for twenty years to reach something rooted, and even that anchor was never untouched: a tree stripped of its crown, shaped by human hands, and weathered alongside the marriage built around it.</p>
     </section>
-    <section class="chapter">
+<section class="chapter" id="ch-14" data-plate="becoming" data-stage="Chapter XIV · Becoming" data-clarity="reveal">
       <h3><span class="numeral">XIV</span>&nbsp; The Animal That Becomes Another Animal</h3>
         <p>A caterpillar does not become a butterfly by growing wings. It turns into a creature that looks, moves, feeds, and meets the world so differently that if we did not already know the story, calling both forms the same animal would sound absurd. One crawls and chews leaves; the other flies and drinks nectar. Their bodies solve different problems, their senses inhabit different worlds, and their available actions barely overlap. Yet we do not speak of the caterpillar dying while an unrelated butterfly appears in its place. We say: <em>it became.</em></p>
         <p>That small word carries a heavy assumption: something crossed the transformation. Metamorphosis places the <em>Odyssey</em>&rsquo;s problem in a biological register. We usually expect continuity to look like resemblance, as though the later form must preserve enough of the earlier outline for sameness to stay visible on the surface. Metamorphosis refuses that comfort. Instead of scaling up, the caterpillar&rsquo;s body undergoes extensive remodeling, dismantling structures built for one mode of life and assembling structures built for another so the animal enters possibilities unavailable to its earlier form.</p>
@@ -377,18 +631,127 @@
     </section>
     </div>
   </details>
-
 </main>
 
 <hr class="horizon">
 
-<footer>
+<footer data-plate="becoming" data-stage="Becoming · Metamorphosis" data-clarity="reveal">
   <div class="sign">Kabuki</div>
   <div class="meta">
     A reading of Homer&rsquo;s <em>Odyssey</em>.<br>
     Essay by Merary Rodriguez.
+  <br><span class="credits">Public-domain paintings: Arnold B&ouml;cklin (1882), J. M. W. Turner (1829), John William Waterhouse (1891, 1912), Otto Marseus van Schrieck (17th c.).</span>
   </div>
 </footer>
 
+<script>
+(function() {
+  const root = document.documentElement;
+  const progressLine = document.getElementById('progress-line');
+  const stageReadout = document.getElementById('stage-readout');
+  const stagePct = document.getElementById('stage-pct');
+  const PLATES = ['calypso','polyphemus','circe','sirens','penelope','becoming'];
+  const plateEls = {};
+  PLATES.forEach(k => plateEls[k] = document.getElementById('plate-' + k));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CLARITY_MODES = {
+    open:   { blur: '1.2px', inner: 0.24, mid: 0.56, outer: 0.82 },
+    read:   { blur: '2.0px', inner: 0.36, mid: 0.62, outer: 0.84 },
+    reveal: { blur: '0.5px', inner: 0.16, mid: 0.44, outer: 0.76 }
+  };
+
+  let activePlate = 'calypso';
+  let activeClarity = 'open';
+  let manualLockUntil = 0;
+
+  function applyPlate(key, label, clarity, lockMs) {
+    if (!plateEls[key]) return;
+    activePlate = key;
+    if (lockMs) manualLockUntil = performance.now() + lockMs;
+
+    PLATES.forEach(k => {
+      plateEls[k].style.opacity = (k === key) ? '1' : '0';
+    });
+
+    const mode = CLARITY_MODES[clarity || 'read'] || CLARITY_MODES.read;
+    if (clarity !== activeClarity) {
+      activeClarity = clarity || 'read';
+      root.style.setProperty('--plate-blur', mode.blur);
+      root.style.setProperty('--ap-inner', String(mode.inner));
+      root.style.setProperty('--ap-mid', String(mode.mid));
+      root.style.setProperty('--ap-outer', String(mode.outer));
+    }
+
+    if (label) stageReadout.textContent = label;
+  }
+
+  document.querySelectorAll('ul.mech li[data-trial-plate]').forEach(li => {
+    const trigger = () => applyPlate(li.dataset.trialPlate, li.dataset.trialLabel, 'read', 4500);
+    li.addEventListener('mouseenter', trigger);
+    li.addEventListener('click', trigger);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
+    });
+  });
+
+  document.querySelectorAll('.ch-pill').forEach(a => {
+    a.addEventListener('click', () => {
+      const pl = a.dataset.jumpPlate;
+      if (pl) applyPlate(pl, a.textContent.trim(), pl === 'becoming' ? 'reveal' : 'read', 3000);
+    });
+  });
+
+  let rafPending = false;
+  function update() {
+    rafPending = false;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    progressLine.style.width = (pct * 100).toFixed(2) + '%';
+    stagePct.textContent = Math.round(pct * 100) + '%';
+
+    if (!reducedMotion) {
+      const scale = 1.025 + Math.sin(pct * Math.PI) * 0.035;
+      const py = (-pct * 18).toFixed(1) + 'px';
+      root.style.setProperty('--plate-scale', scale.toFixed(4));
+      root.style.setProperty('--plate-y', py);
+    }
+
+    if (performance.now() < manualLockUntil) return;
+
+    if (pct > 0.94) {
+      applyPlate('becoming', 'Becoming · Metamorphosis', 'reveal', 0);
+      return;
+    }
+
+    const midY = window.innerHeight * 0.44;
+    const sections = Array.from(document.querySelectorAll('[data-plate]')).filter(el => el.getBoundingClientRect().height > 0);
+    let chosen = sections[0];
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= midY) chosen = sections[i];
+    }
+    if (chosen) {
+      const pl = chosen.dataset.plate;
+      const lbl = chosen.dataset.stage;
+      const clar = chosen.dataset.clarity || 'read';
+      if (pl !== activePlate || stageReadout.textContent !== lbl || clar !== activeClarity) {
+        applyPlate(pl, lbl, clar, 0);
+      }
+    }
+  }
+
+  function scheduleUpdate() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
+  document.getElementById('full-essay').addEventListener('toggle', () => setTimeout(scheduleUpdate, 60));
+  update();
+})();
+</script>
 </body>
 </html>
